@@ -1,0 +1,3 @@
+Better for reader writer. 
+writer -> get exclusive lock for operation 
+Reader -> get shared lock for operation
