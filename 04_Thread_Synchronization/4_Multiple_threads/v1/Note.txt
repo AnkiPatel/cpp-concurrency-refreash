@@ -1,0 +1,3 @@
+-> No predicate based condition_variable 
+-> Wait is done by producer only 
+-> Single producer - consumer thread 

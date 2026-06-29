@@ -1,0 +1,2 @@
+Here policy is changaing. 
+As soon as any producer write, consumer will read. 

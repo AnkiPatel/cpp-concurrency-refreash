@@ -1,0 +1,2 @@
+-> Single writer thread filling buffer once it get chance. Single reader thread reading all data from buffer when it get chance. 
+-> Simple wait and mutex. combination with unique_lock wrapper

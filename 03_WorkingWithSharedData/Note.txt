@@ -1,0 +1,63 @@
+Question: When to use lock_guard and when to use unique_lock? 
+
+Answer: 
+-> (what i heard in lecture). When you want to explicitly unlock the mutex in some cases, use unique_lock. in simple usecases, use lock_guard
+
+Gemini answer: 
+The choice comes down to a simple rule of thumb: 
+	Use std::lock_guard by default for simple layouts, and switch to std::unique_lock only when you need advanced control.
+	
+	Think of std::lock_guard as a simple padlock that locks instantly when you buy it and stays locked until you throw it away. 
+	
+	Think of std::unique_lock as an advanced electronic lock that you can lock, unlock, and configure at any time.
+	
+1. When to use std::lock_guard (The Default Choice)
+---------------------------------------------------------
+
+Use lock_guard when you just want to lock a mutex at the start of a function (or code block) and automatically unlock it at the end.
+
+a) Simple critical sections: You just need to safely read or write a shared variable and exit.
+b) Maximum performance/No overhead: It has zero performance cost over standard .lock() and .unlock().
+c) Readability: It signals to anyone reading your code: "This block is thread-safe, simple, and has no tricky locking logic."
+
+example: 
+void update_score(int points) {
+    // Locks immediately. Cannot be unlocked early manually.
+    std::lock_guard<std::mutex> lock(mtx); 
+    score += points;
+} // Automatically unlocks here. Clean and simple.
+
+2. When to use std::unique_lock (The Advanced Choice) 
+--------------------------------------------------------
+Use unique_lock when lock_guard is too restrictive. 
+unique_lock can do everything lock_guard does, but it adds several powerful features.
+
+Use Case A: You need to try_lock or defer locking
+===================================================
+As discussed in your previous question, you cannot use try_lock with lock_guard. You must use unique_lock paired with std::try_to_lock.
+
+
+Use Case B: You need to unlock early manuallyWith lock_guard, the mutex is locked for the entire life of the object.
+==================================================================================================================== 
+If your function does some heavy math after modifying shared data, lock_guard will hold the lock too long, 
+wasting time for other threads. unique_lock lets you call .unlock() early.
+
+void process_data() {
+    std::unique_lock<std::mutex> lock(mtx);
+    shared_queue.push(data);
+    lock.unlock(); // Release the lock early! Other threads can run now.
+
+    // Do a long, heavy calculation that doesn't need the lock
+    heavy_independent_calculation(); 
+}
+
+Use Case C: You are using condition variables (std::condition_variable)
+=======================================================================
+If your threads need to wait for a signal from another thread (like waiting for a queue to fill up), 
+C++ condition variables strictly require std::unique_lock. 
+They internally unlock and relock the mutex while waiting, which lock_guard cannot do.
+
+Use Case D: Moving ownership between functionsunique_lock can be transferred (moved) from one function or class to another.
+=========================================================================================================================== 
+lock_guard cannot be copied or moved.
+
